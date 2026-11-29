@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLANORA — Every local moment neatly aligned.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-link" onclick="navigateTo('home')" role="button" tabindex="0">
+        <span class="brand-logo">PLANORA<span class="brand-dot"></span></span>
+        <span class="brand-tagline">Every local moment neatly aligned.</span>
+      </div>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="desktopNavLinks">
+          <li><button type="button" class="nav-link active" data-route="home" onclick="navigateTo('home')">Home</button></li>
+          <li><button type="button" class="nav-link" data-route="calendar" onclick="navigateTo('calendar')">Calendar</button></li>
+          <li><button type="button" class="nav-link" data-route="explore" onclick="navigateTo('explore')">Explore Events</button></li>
+          <li id="navMyEventsLi" class="hidden"><button type="button" class="nav-link" data-route="my-events" onclick="navigateTo('my-events')">My Events</button></li>
+          <li id="navAddEventLi" class="hidden"><button type="button" class="nav-link" data-route="add-event" onclick="navigateTo('add-event')">Submit Event</button></li>
+          <li id="navAdminLi" class="hidden"><button type="button" class="nav-link" data-route="admin" onclick="navigateTo('admin')">Admin Panel</button></li>
+          <li><button type="button" class="nav-link" data-route="about" onclick="navigateTo('about')">About Us</button></li>
+          <li><button type="button" class="nav-link" data-route="contact" onclick="navigateTo('contact')">Contact</button></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions" id="guestHeaderActions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('login')">Login</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="navigateTo('register')">Register</button>
+      </div>
+
+      <div class="header-actions hidden" id="userHeaderActions">
+        <button type="button" class="user-pill" onclick="navigateTo('profile')" title="Manage Profile">
+          <span class="user-avatar" id="headerUserInitial">A</span>
+          <span id="headerUserName">Aanya</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="handleLogout()">Logout</button>
+      </div>
+
+      <button type="button" class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle Menu" onclick="toggleMobileMenu()">&#9776;</button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <ul class="mobile-nav-list">
+        <li><button type="button" class="nav-link" onclick="navigateTo('home'); toggleMobileMenu(false)">Home</button></li>
+        <li><button type="button" class="nav-link" onclick="navigateTo('calendar'); toggleMobileMenu(false)">Calendar</button></li>
+        <li><button type="button" class="nav-link" onclick="navigateTo('explore'); toggleMobileMenu(false)">Explore Events</button></li>
+        <li id="mobMyEventsLi" class="hidden"><button type="button" class="nav-link" onclick="navigateTo('my-events'); toggleMobileMenu(false)">My Events</button></li>
+        <li id="mobAddEventLi" class="hidden"><button type="button" class="nav-link" onclick="navigateTo('add-event'); toggleMobileMenu(false)">Submit Event</button></li>
+        <li id="mobProfileLi" class="hidden"><button type="button" class="nav-link" onclick="navigateTo('profile'); toggleMobileMenu(false)">My Profile</button></li>
+        <li id="mobAdminLi" class="hidden"><button type="button" class="nav-link" onclick="navigateTo('admin'); toggleMobileMenu(false)">Admin Dashboard</button></li>
+        <li><button type="button" class="nav-link" onclick="navigateTo('about'); toggleMobileMenu(false)">About Us</button></li>
+        <li><button type="button" class="nav-link" onclick="navigateTo('contact'); toggleMobileMenu(false)">Contact</button></li>
+      </ul>
+      <div class="mobile-nav-actions" id="mobileAuthActions"></div>
+    </div>
+  </header>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <main>
+    <!-- Landing Page -->
+    <section id="view-landing" class="app-view">
+      <div class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-mini-cal" aria-label="Quick Event Calendar">
+            <div class="hero-mini-cal-header">
+              <span class="hero-mini-cal-title" id="heroCalMonthLabel">November 2026</span>
+              <div class="hero-mini-nav">
+                <button type="button" class="hero-mini-btn" onclick="shiftHeroCalendar(-1)" aria-label="Previous Month">&lsaquo;</button>
+                <button type="button" class="hero-mini-btn" onclick="resetHeroCalendarToday()">Today</button>
+                <button type="button" class="hero-mini-btn" onclick="shiftHeroCalendar(1)" aria-label="Next Month">&rsaquo;</button>
+              </div>
+            </div>
+            <div class="hero-mini-weekdays">
+              <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+            </div>
+            <div class="hero-mini-grid" id="heroMiniCalGrid"></div>
+            <div class="hero-mini-footer" id="heroMiniCalFooter"></div>
+          </div>
+
+          <div>
+            <span class="hero-pill">Every local moment neatly aligned.</span>
+            <h1 class="hero-title">Find your next <span>local experience.</span></h1>
+            <div class="hero-cta-group">
+              <button type="button" class="btn btn-primary btn-lg" onclick="navigateTo('explore')">Explore Events</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-pad" style="padding-top: 12px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Handpicked Highlights</span>
+            <h2 class="section-title">Featured Local Moments</h2>
+            <p class="section-subtitle">Explore upcoming gatherings, exhibitions, and festivals happening across the city.</p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="navigateTo('explore')">Browse All Events &rarr;</button>
+        </div>
+        <div class="events-grid" id="landingFeaturedGrid"></div>
+      </div>
+    </section>
+
+    <!-- User Dashboard -->
+    <section id="view-dashboard" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 36px;">
+        <div class="dashboard-banner">
+          <div>
+            <span class="section-eyebrow">Your Personalised Hub</span>
+            <h1 class="section-title" id="dashWelcomeHeading">Welcome back, Aanya Sharma</h1>
+            <p class="section-subtitle" id="dashWelcomeSub">Every local moment neatly aligned for your upcoming week.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="button" class="btn btn-primary" onclick="navigateTo('add-event')">+ Submit New Event</button>
+            <button type="button" class="btn btn-secondary" onclick="navigateTo('calendar')">Open Calendar</button>
+            <button type="button" class="btn btn-secondary" onclick="navigateTo('explore')">Explore Events</button>
+          </div>
+        </div>
+
+        <div class="search-bar-wide" style="background-color: var(--pure-white); box-shadow: var(--shadow-soft); margin-bottom: 28px;">
+          <span>&#128269;</span>
+          <input type="text" id="dashQuickSearch" placeholder="Quick search events by name, venue, or category..." onkeyup="if(event.key === 'Enter') { runDashboardQuickSearch(); }" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="runDashboardQuickSearch()">Search</button>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-card terracotta">
+            <span class="stat-label">Total Upcoming Events</span>
+            <div class="stat-value" id="dashStatUpcoming">0</div>
+            <span style="font-size: 0.78rem; color: var(--accent-sage-dark);">Approved &amp; open for booking</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Events Created by You</span>
+            <div class="stat-value" id="dashStatCreated">0</div>
+            <span style="font-size: 0.78rem; color: var(--muted-grey);">Includes pending &amp; approved</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Your Event Registrations</span>
+            <div class="stat-value" id="dashStatRegistered">0</div>
+            <span style="font-size: 0.78rem; color: var(--muted-grey);">Confirmed demo passes</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 44px;">
+          <div class="section-header">
+            <div>
+              <span class="section-eyebrow">Immediate Horizon</span>
+              <h2 class="section-title">Happening Soon &amp; This Week</h2>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('calendar')">View Full Schedule</button>
+          </div>
+          <div class="events-grid" id="dashThisWeekGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <div>
+              <span class="section-eyebrow">Freshly Curated</span>
+              <h2 class="section-title">Featured &amp; Recently Added Events</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('explore')">Explore Directory</button>
+          </div>
+          <div class="events-grid" id="dashRecentGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Event Calendar -->
+    <section id="view-calendar" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 36px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Dynamic Schedule Planner</span>
+            <h1 class="section-title">Interactive Event Calendar</h1>
+            <p class="section-subtitle">Switch between Monthly, Weekly, and Daily views. Click any date to inspect scheduled local events.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="handleCreateEventShortcut()">+ Add Local Event</button>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="calendar-card">
+            <div class="calendar-toolbar">
+              <div class="calendar-nav-group">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="shiftCalendar(-1)" aria-label="Previous">&larr; Prev</button>
+                <h2 class="calendar-month-label" id="calendarHeaderLabel">November 2026</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="shiftCalendar(1)" aria-label="Next">Next &rarr;</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="jumpToToday()">Today</button>
+              </div>
+
+              <div class="view-switcher" role="tablist">
+                <button type="button" class="view-tab active" data-calview="month" onclick="setCalendarMode('month')">Month</button>
+                <button type="button" class="view-tab" data-calview="week" onclick="setCalendarMode('week')">Week</button>
+                <button type="button" class="view-tab" data-calview="day" onclick="setCalendarMode('day')">Day</button>
+              </div>
+            </div>
+
+            <div class="calendar-date-jump">
+              <label for="calJumpDateInput" style="font-size: 0.84rem; font-weight: 500;">Jump to Date:</label>
+              <input type="date" id="calJumpDateInput" class="form-control" style="max-width: 185px; padding: 7px 12px;" onchange="jumpToSpecificDate(this.value)" />
+              <select id="calCategoryFilter" class="form-control" style="max-width: 210px; padding: 7px 12px;" onchange="renderCalendar()">
+                <option value="ALL">All Event Categories</option>
+              </select>
+            </div>
+
+            <div id="calendarMonthView">
+              <div class="calendar-weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div class="calendar-grid" id="calendarDaysGrid"></div>
+            </div>
+
+            <div id="calendarListView" class="hidden">
+              <div class="cal-schedule-list" id="calendarScheduleList"></div>
+            </div>
+          </div>
+
+          <aside class="agenda-sidebar">
+            <span class="section-eyebrow">Selected Date Agenda</span>
+            <h3 id="selectedDateHeading" style="font-size: 1.4rem; margin-bottom: 6px;">Saturday, Nov 28, 2026</h3>
+            <p id="selectedDateSub" style="font-size: 0.85rem; color: var(--muted-grey); margin-bottom: 18px;">Showing approved community events</p>
+            <div id="selectedDateEventsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explore Events Page -->
+    <section id="view-explore" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 36px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Discover Your City</span>
+            <h1 class="section-title">Explore Local Events</h1>
+            <p class="section-subtitle">Filter by category, city, or date to uncover curated experiences near you.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="handleCreateEventShortcut()">+ Submit Event</button>
+        </div>
+
+        <div class="filter-panel">
+          <div class="search-bar-wide">
+            <span>&#128269;</span>
+            <input type="text" id="exploreSearchInput" placeholder="Search events by title, keyword, or organiser..." oninput="applyExploreFilters()" />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetExploreFilters()">Clear</button>
+          </div>
+
+          <div class="filter-controls-row">
+            <div>
+              <label for="exploreCategorySelect" class="form-label" style="font-size: 0.76rem;">Category</label>
+              <select id="exploreCategorySelect" class="form-control" onchange="applyExploreFilters()">
+                <option value="ALL">All Categories</option>
+              </select>
+            </div>
+            <div>
+              <label for="exploreLocationSelect" class="form-label" style="font-size: 0.76rem;">Location / City</label>
+              <select id="exploreLocationSelect" class="form-control" onchange="applyExploreFilters()">
+                <option value="ALL">All Locations</option>
+              </select>
+            </div>
+            <div>
+              <label for="exploreDateInput" class="form-label" style="font-size: 0.76rem;">Date</label>
+              <input type="date" id="exploreDateInput" class="form-control" onchange="applyExploreFilters()" />
+            </div>
+            <div>
+              <label for="exploreSortSelect" class="form-label" style="font-size: 0.76rem;">Sort By</label>
+              <select id="exploreSortSelect" class="form-control" onchange="applyExploreFilters()">
+                <option value="date-asc">Upcoming Date (Earliest)</option>
+                <option value="date-desc">Date (Latest First)</option>
+                <option value="alpha-asc">Alphabetical (A - Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 18px; font-size: 0.88rem; color: var(--muted-grey);" id="exploreResultCount">Showing 12 events</div>
+        <div class="events-grid" id="exploreEventsGrid"></div>
+
+        <div id="exploreEmptyState" class="hidden" style="text-align: center; padding: 60px 20px; background: var(--pure-white); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">&#127810;</div>
+          <h3 style="font-size: 1.45rem; margin-bottom: 8px;">No matching local events found</h3>
+          <p style="color: var(--muted-grey); max-width: 440px; margin: 0 auto 20px;">Try clearing your date filter or switching categories to explore more upcoming activities.</p>
+          <button type="button" class="btn btn-primary" onclick="resetExploreFilters()">Reset All Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Event Details Page -->
+    <section id="view-details" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 32px;">
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-bottom: 20px;" onclick="navigateTo('explore')">&larr; Back to Explore Events</button>
+        <div id="eventDetailsContainer"></div>
+      </div>
+    </section>
+
+    <!-- Login Page -->
+    <section id="view-login" class="app-view hidden">
+      <div class="container">
+        <div class="auth-wrapper">
+          <div style="text-align: center; margin-bottom: 22px;">
+            <span class="section-eyebrow">Welcome Back to Planora</span>
+            <h1 style="font-size: 2rem;">Sign In to Your Account</h1>
+          </div>
+
+          <div class="tabs-bar" style="justify-content: center;">
+            <button type="button" class="tab-btn active" id="tabUserLogin" onclick="switchLoginRole('user')">Member Login</button>
+            <button type="button" class="tab-btn" id="tabAdminLogin" onclick="switchLoginRole('admin')">Admin Login</button>
+          </div>
+
+          <div class="demo-callout" id="loginDemoBox">
+            <strong>College Project Demo Credentials:</strong><br />
+            Name: Aanya Sharma | Email: <code>aanya@example.com</code> | Password: <code>Planora123</code>
+          </div>
+
+          <div id="loginFeedback" class="form-feedback hidden"></div>
+
+          <form id="loginForm" onsubmit="handleLoginSubmit(event)" novalidate>
+            <div class="form-group">
+              <label for="loginEmail" class="form-label">Email Address</label>
+              <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email address" autocomplete="off" required />
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword" class="form-label">Password</label>
+              <div class="password-input-wrap">
+                <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" autocomplete="off" required />
+                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword', this)">Show</button>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 0.85rem;">
+              <label style="display: flex; align-items: center; gap: 7px; cursor: pointer;">
+                <input type="checkbox" id="loginRemember" checked /> Remember me
+              </label>
+              <button type="button" style="background:none; border:none; color:var(--primary-terracotta); cursor:pointer; font-size:0.84rem;" onclick="navigateTo('home')">&larr; Back to Home</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px;">Sign In</button>
+          </form>
+
+          <p style="text-align: center; margin-top: 20px; font-size: 0.88rem; color: var(--muted-grey);">
+            New to Planora? <button type="button" style="background:none; border:none; color:var(--primary-terracotta); font-weight:600; cursor:pointer;" onclick="navigateTo('register')">Create a free account</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registration Page -->
+    <section id="view-register" class="app-view hidden">
+      <div class="container">
+        <div class="auth-wrapper" style="max-width: 600px;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <span class="section-eyebrow">Join the Community</span>
+            <h1 style="font-size: 2rem;">Create Your Planora Account</h1>
+            <p style="font-size: 0.84rem; color: var(--muted-grey); margin-top: 4px;">Note: College project demonstration by Team Binarybluds. Data is saved locally in your browser.</p>
+          </div>
+
+          <div id="registerFeedback" class="form-feedback hidden"></div>
+
+          <form id="registerForm" onsubmit="handleRegisterSubmit(event)" novalidate>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="regName" class="form-label">Full Name *</label>
+                <input type="text" id="regName" class="form-control" placeholder="e.g., Rohan Verma" required />
+              </div>
+              <div class="form-group">
+                <label for="regEmail" class="form-label">Email Address *</label>
+                <input type="email" id="regEmail" class="form-control" placeholder="rohan@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="regPassword" class="form-label">Password * (min 6 chars)</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="regPassword" class="form-control" placeholder="Create password" required />
+                  <button type="button" class="password-toggle" onclick="togglePasswordVisibility('regPassword', this)">Show</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="regConfirmPassword" class="form-label">Confirm Password *</label>
+                <input type="password" id="regConfirmPassword" class="form-control" placeholder="Re-enter password" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="regPhone" class="form-label">Phone Number * (10 digits)</label>
+                <input type="tel" id="regPhone" class="form-control" placeholder="9876543210" required />
+              </div>
+              <div class="form-group">
+                <label for="regCity" class="form-label">City *</label>
+                <input type="text" id="regCity" class="form-control" placeholder="e.g., Chandigarh" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="regAddress" class="form-label">Full Address (Optional)</label>
+              <input type="text" id="regAddress" class="form-control" placeholder="Sector / Neighborhood (Optional)" />
+            </div>
+
+            <div class="form-group">
+              <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; cursor: pointer;">
+                <input type="checkbox" id="regTerms" style="margin-top: 4px;" />
+                <span>I agree to the Planora community guidelines and understand this is a browser-stored college demonstration.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px;">Create Account</button>
+          </form>
+
+          <p style="text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--muted-grey);">
+            Already have an account? <button type="button" style="background:none; border:none; color:var(--primary-terracotta); font-weight:600; cursor:pointer;" onclick="navigateTo('login')">Sign In</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add / Edit Event Page -->
+    <section id="view-add-event" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 36px; max-width: 820px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Community Contribution</span>
+            <h1 class="section-title" id="eventFormPageTitle">Submit a Local Event</h1>
+            <p class="section-subtitle">Share a workshop, concert, meetup, or festival. Newly submitted events enter Pending Approval for quality review.</p>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div id="eventFormFeedback" class="form-feedback hidden"></div>
+
+          <form id="eventSubmissionForm" onsubmit="handleEventFormSubmit(event)" novalidate>
+            <input type="hidden" id="editEventId" value="" />
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="evTitle" class="form-label">Event Title *</label>
+                <input type="text" id="evTitle" class="form-control" placeholder="e.g., Sunset Acoustic Courtyard Session" required />
+              </div>
+              <div class="form-group">
+                <label for="evCategory" class="form-label">Event Category *</label>
+                <select id="evCategory" class="form-control" required></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="evDescription" class="form-label">Event Description *</label>
+              <textarea id="evDescription" class="form-control" rows="4" placeholder="Describe what attendees can expect, schedule highlights, and any special instructions..." required></textarea>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="evDate" class="form-label">Event Date *</label>
+                <input type="date" id="evDate" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label for="evStartTime" class="form-label">Start Time *</label>
+                <input type="time" id="evStartTime" class="form-control" value="17:00" required />
+              </div>
+              <div class="form-group">
+                <label for="evEndTime" class="form-label">End Time *</label>
+                <input type="time" id="evEndTime" class="form-control" value="20:00" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="evVenue" class="form-label">Venue Name *</label>
+                <input type="text" id="evVenue" class="form-control" placeholder="e.g., Rose Garden Amphitheatre" required />
+              </div>
+              <div class="form-group">
+                <label for="evLocation" class="form-label">Full Location / City Address *</label>
+                <input type="text" id="evLocation" class="form-control" placeholder="e.g., Sector 16, Chandigarh" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="evEntryType" class="form-label">Entry Fee *</label>
+                <select id="evEntryType" class="form-control" onchange="toggleEntryAmountField()">
+                  <option value="Free">Free Entry</option>
+                  <option value="Paid">Paid Entry</option>
+                </select>
+              </div>
+              <div class="form-group" id="evPriceGroup">
+                <label for="evPrice" class="form-label">Ticket Price (if Paid)</label>
+                <input type="text" id="evPrice" class="form-control" placeholder="e.g., &#8377;250" disabled />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="evOrganiser" class="form-label">Organiser Name *</label>
+                <input type="text" id="evOrganiser" class="form-control" placeholder="Your name or club name" required />
+              </div>
+              <div class="form-group">
+                <label for="evImage" class="form-label">Event Poster Image URL</label>
+                <input type="url" id="evImage" class="form-control" placeholder="https://images.unsplash.com/..." />
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px;">
+              <button type="submit" class="btn btn-primary" id="eventFormSubmitBtn">Submit Event</button>
+              <button type="button" class="btn btn-secondary" onclick="resetEventSubmissionForm()">Clear Form</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- My Events Page -->
+    <section id="view-my-events" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 36px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Personal Activity Tracker</span>
+            <h1 class="section-title">My Events</h1>
+            <p class="section-subtitle">Manage your submitted events and event registrations.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="navigateTo('add-event')">+ Create New Event</button>
+        </div>
+
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-myevents-tab="created" onclick="switchMyEventsTab('created')">My Created Events</button>
+          <button type="button" class="tab-btn" data-myevents-tab="registered" onclick="switchMyEventsTab('registered')">Registered Events</button>
+          <button type="button" class="tab-btn" data-myevents-tab="past" onclick="switchMyEventsTab('past')">Past Events</button>
+        </div>
+
+        <div id="myEventsContent"></div>
+      </div>
+    </section>
+
+    <!-- User Profile Page -->
+    <section id="view-profile" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 36px; max-width: 720px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Account Preferences</span>
+            <h1 class="section-title">Your Profile</h1>
+            <p class="section-subtitle">Update your contact details and city preferences stored in localStorage.</p>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div id="profileFeedback" class="form-feedback hidden"></div>
+          <form id="profileForm" onsubmit="handleProfileSave(event)" novalidate>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="profName" class="form-label">Full Name *</label>
+                <input type="text" id="profName" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label for="profEmail" class="form-label">Email Address</label>
+                <input type="email" id="profEmail" class="form-control" readonly />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="profPhone" class="form-label">Phone Number *</label>
+                <input type="tel" id="profPhone" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label for="profCity" class="form-label">City *</label>
+                <input type="text" id="profCity" class="form-control" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profAddress" class="form-label">Address</label>
+              <input type="text" id="profAddress" class="form-control" placeholder="Street, Sector, or Campus Hostel" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="view-admin" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 36px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Simulated Front-End Role Control</span>
+            <h1 class="section-title">Planora Admin Console</h1>
+            <p class="section-subtitle">Moderate event submissions, manage categories, inspect user registrations, and oversee platform metrics.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" onclick="navigateTo('add-event')">+ Add Official Event</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="resetAllDemoData()">Reset Demo Data</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="adminKpiGrid"></div>
+
+        <div class="admin-layout">
+          <aside class="admin-sidebar">
+            <div class="admin-sidebar-title">Admin Navigation</div>
+            <p style="font-size: 0.76rem; color: #B8B1A5; margin-bottom: 14px;">Signed in as admin@planora.com</p>
+            <button type="button" class="admin-nav-btn active" data-admintab="events" onclick="switchAdminTab('events')">
+              <span>All &amp; Pending Events</span>
+              <span class="badge badge-terracotta" id="adminPendingBadge">0</span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admintab="users" onclick="switchAdminTab('users')">
+              <span>Registered Users</span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admintab="categories" onclick="switchAdminTab('categories')">
+              <span>Manage Categories</span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-admintab="stats" onclick="switchAdminTab('stats')">
+              <span>Registration Analytics</span>
+            </button>
+          </aside>
+
+          <div id="adminTabContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Us Page -->
+    <section id="view-about" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 40px;">
+        <div class="editorial-split">
+          <div>
+            <span class="section-eyebrow">Our Story &amp; Purpose</span>
+            <h1 class="section-title" style="margin-bottom: 16px;">Every local moment neatly aligned.</h1>
+            <p style="color: var(--muted-grey); margin-bottom: 16px;">
+              <strong>PLANORA</strong> is a local event discovery and calendar platform built to help communities stay connected with nearby concerts, student fests, workshops, and cultural gatherings.
+            </p>
+            <p style="color: var(--muted-grey); margin-bottom: 24px;">
+              Developed by <strong>Team Binarybluds</strong> as an HTML5, CSS3, and Vanilla JavaScript college project.
+            </p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="navigateTo('explore')">Explore Local Events</button>
+              <button type="button" class="btn btn-secondary" onclick="navigateTo('contact')">Contact Team Binarybluds</button>
+            </div>
+          </div>
+          <div>
+            <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80" alt="Community workshop and audience" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);" onerror="handleImgError(this, 'Team Binarybluds - Planora')" />
+          </div>
+        </div>
+
+        <div class="value-cards">
+          <div class="value-card">
+            <span class="badge badge-sage" style="margin-bottom: 10px;">01 &bull; Discovery</span>
+            <h3 style="margin-bottom: 8px;">Local Event Discovery</h3>
+            <p style="font-size: 0.9rem; color: var(--muted-grey);">Browse nearby workshops, campus activities, and weekend gatherings with clear category and location filters.</p>
+          </div>
+          <div class="value-card">
+            <span class="badge badge-terracotta" style="margin-bottom: 10px;">02 &bull; Alignment</span>
+            <h3 style="margin-bottom: 8px;">Interactive Calendar</h3>
+            <p style="font-size: 0.9rem; color: var(--muted-grey);">Navigate across any month, week, or day with category indicators and instant date schedules.</p>
+          </div>
+          <div class="value-card">
+            <span class="badge badge-beige" style="margin-bottom: 10px;">03 &bull; Community</span>
+            <h3 style="margin-bottom: 8px;">Community Driven</h3>
+            <p style="font-size: 0.9rem; color: var(--muted-grey);">Members can submit their own local events while admins review submissions to keep the calendar reliable.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Us Page -->
+    <section id="view-contact" class="app-view hidden">
+      <div class="container section-pad" style="padding-top: 40px; max-width: 760px;">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Get in Touch</span>
+            <h1 class="section-title">Contact Team Binarybluds</h1>
+            <p class="section-subtitle">Have feedback on Planora or want to suggest a local partnership? Send us a message below.</p>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div id="contactFeedback" class="form-feedback hidden"></div>
+          <form id="contactForm" onsubmit="handleContactSubmit(event)" novalidate>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="contactName" class="form-label">Your Name *</label>
+                <input type="text" id="contactName" class="form-control" placeholder="Enter your name" required />
+              </div>
+              <div class="form-group">
+                <label for="contactEmail" class="form-label">Email Address *</label>
+                <input type="email" id="contactEmail" class="form-control" placeholder="you@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="contactSubject" class="form-label">Subject *</label>
+              <input type="text" id="contactSubject" class="form-control" placeholder="Event inquiry, feedback, or collaboration" required />
+            </div>
+
+            <div class="form-group">
+              <label for="contactMessage" class="form-label">Message *</label>
+              <textarea id="contactMessage" class="form-control" rows="5" placeholder="Write your message here..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="margin-bottom: 6px;">PLANORA<span class="brand-dot"></span></div>
+          <p style="font-size: 0.9rem; color: var(--muted-grey); max-width: 340px;">
+            Every local moment neatly aligned. Discover concerts, campus festivals, workshops, and neighborhood experiences.
+          </p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 1rem; margin-bottom: 12px;">Explore</h4>
+          <ul class="footer-links">
+            <li><button type="button" onclick="navigateTo('home')">Home</button></li>
+            <li><button type="button" onclick="navigateTo('calendar')">Event Calendar</button></li>
+            <li><button type="button" onclick="navigateTo('explore')">Explore Events</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size: 1rem; margin-bottom: 12px;">Platform</h4>
+          <ul class="footer-links">
+            <li><button type="button" onclick="navigateTo('about')">About Us</button></li>
+            <li><button type="button" onclick="navigateTo('contact')">Contact Us</button></li>
+            <li><button type="button" onclick="navigateTo('login')">Member &amp; Admin Login</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 PLANORA. All rights reserved.</span>
+        <span>Crafted with care by <strong>Team Binarybluds</strong> &bull; HTML5, CSS3 &amp; Vanilla JS Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
